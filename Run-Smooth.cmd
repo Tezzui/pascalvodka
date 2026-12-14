@@ -8,7 +8,7 @@ set "GAME=%~1"
 set "LARP_RESOLUTION=%~2"
 
 if defined GAME (
-    if exist "%GAME%\\" (
+    if exist "%GAME%\\." (
         set "GAMEDIR=%GAME%"
     ) else (
         set "GAMEDIR=%~dp1"
