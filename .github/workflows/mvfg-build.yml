@@ -33,17 +33,30 @@ jobs:
       - name: Cache Cargo
         uses: Swatinem/rust-cache@v2
 
-      - name: Locate DirectX Shader Compiler
+      - name: Locate shader compilers
         shell: pwsh
         run: |
-          $dxc = Get-ChildItem "${env:ProgramFiles(x86)}\\Windows Kits\\10\\bin" -Filter dxc.exe -Recurse -ErrorAction SilentlyContinue |
-            Sort-Object FullName -Descending |
-            Select-Object -First 1
-          if (-not $dxc) {
-            throw "DXC was not found in the installed Windows SDK."
-          }
+          $sdk = "${env:ProgramFiles(x86)}\Windows Kits\10\bin"
+          $dxc = Get-ChildItem $sdk -Filter dxc.exe -Recurse -ErrorAction SilentlyContinue |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          $fxc = Get-ChildItem $sdk -Filter fxc.exe -Recurse -ErrorAction SilentlyContinue |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $dxc) { throw "DXC was not found in the installed Windows SDK." }
+          if (-not $fxc) { throw "FXC was not found; MVFG uses D3DCompile cs_5_1 and must be checked with the matching compiler." }
           "DXC=$($dxc.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          Write-Host "Using $($dxc.FullName)"
+          "FXC=$($fxc.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "DXC: $($dxc.FullName)"
+          Write-Host "FXC: $($fxc.FullName)"
+
+      - name: Compile all MVFG shader passes (cs_5_1)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "target/mvfg-check" | Out-Null
+          0..7 | ForEach-Object {
+            $pass = $_
+            & $env:FXC /nologo /T cs_5_1 /E main /D "PASS=$pass" /Fo "target/mvfg-check/pass-$pass.cso" "crates/larp-gpu/src/mvfg.hlsl"
+            if ($LASTEXITCODE -ne 0) { throw "MVFG HLSL compilation failed for PASS=$pass" }
+          }
 
       - name: Build PascalVODKA
         shell: pwsh
