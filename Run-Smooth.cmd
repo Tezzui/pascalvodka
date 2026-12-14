@@ -67,6 +67,10 @@ if exist "%~dp0ambient-live.txt" set "LARP_AMBIENT_LIVE=%~dp0ambient-live.txt"
 set "LARP_SKIP_PIPELINES=f22a76fcb967ee59,b58eb3ca6ee46427,f607780aa8e502d0"
 set "LARP_SKIP_INTRO=1"
 
+rem Move queue submission preparation off the title thread to reduce CPU-side submission stalls.
+rem The layer drains at present/fence boundaries to preserve queue and fence ordering.
+set "LARP_SUBMIT_AHEAD=1"
+
 rem Log only real long gaps; do not add per-frame diagnostic overhead.
 set "LARP_HITCH_MS=70"
 
