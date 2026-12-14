@@ -65,8 +65,9 @@ jobs:
       - name: Upload experimental build
         uses: actions/upload-artifact@v4
         with:
-          name: pascalvodka-mvfg-experimental
+          name: pascalvodka-gtx1080ti-smooth
           if-no-files-found: error
           path: |
             target/x86_64-pc-windows-msvc/release/vodka.exe
             target/x86_64-pc-windows-msvc/release/shader-replace/**
+            Run-Smooth.cmd
