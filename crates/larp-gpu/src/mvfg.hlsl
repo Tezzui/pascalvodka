@@ -392,8 +392,8 @@ bool near_edge(bool inA_, int2 q, float zP)
     const float fB = saturate(min(min(qB.x, lim.x - qB.x), min(qB.y, lim.y - qB.y)) / few);
     const float shA = visA ? (1.0 - t) * softA * max(fA, 0.02) : 0.0;
     const float shB = visB ? t * max(fB, 0.02) : 0.0;
-    // neither usable: if only one of the two samples is inside the frame, take that one
-    const float wNone = inA != inB ? (inA ? 1.0 : 0.0) : 1.0 - t;
+    // neither usable: a B-hole visible in A is background revealed by motion; keep A alone rather than blend B's occluder
+    const float wNone = hole && inA ? 1.0 : (inA != inB ? (inA ? 1.0 : 0.0) : 1.0 - t);
     const float wA = (shA + shB) > 0.0 ? shA / (shA + shB) : wNone;
     float4 o = cA * wA + cB * (1.0 - wA);
     const float4 a0 = fetch(frameA, p), b0 = fetch(frameB, p);
