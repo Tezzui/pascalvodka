@@ -276,7 +276,7 @@ bool near_edge(bool inA_, int2 q, float zP)
     // turning): B's own motion here
     if (v.w < 0.5)
         v = float4(mB(r), rzB(r), 1.0);
-    const bool hole = keys[uint(r.y) * rsz.x + uint(r.x)] == 0u;
+    bool hole = keys[uint(r.y) * rsz.x + uint(r.x)] == 0u;
     // A gap because B's part has left the frame, not because something covers it (at speed: a line and a box along the
     // bottom and right): B's own motion continued past the frame edge, followed back to the last place inside the frame.
     bool offB = false;
@@ -342,6 +342,28 @@ bool near_edge(bool inA_, int2 q, float zP)
             cm = am;
         }
         v.xyz = best_z >= 0.0 ? best : near_;
+    }
+    // A place that stays still in both real frames (car body, plate, bumper) must not inherit
+    // the road's scattered motion. Keep its own near-zero motion when color and depth agree.
+    const int2 rA_here = clamp(int2(float2(p) / scA), int2(0, 0), int2(rszA) - 1);
+    const float2 mA_here = mA(rA_here) * scA;
+    const float2 mB_here = mB(r) * sc;
+    const float2 m_here = v.xy * sc;
+    const float m2_here = dot(m_here, m_here);
+    const float zA_here = meters(rzA(rA_here));
+    const float zB_here = meters(rzB(r));
+    const float4 a_here = fetch(frameA, p), b_here = fetch(frameB, p);
+    const float3 color_delta = abs(a_here.rgb - b_here.rgb);
+    const float color_change = max(color_delta.r, max(color_delta.g, color_delta.b));
+    if (m2_here > 64.0 &&
+        dot(mA_here, mA_here) < 0.02 * m2_here &&
+        dot(mB_here, mB_here) < 0.02 * m2_here &&
+        color_change < 10.0 &&
+        abs(zA_here - zB_here) < 0.08 * min(zA_here, zB_here) + 0.10)
+    {
+        v.xy = lerp(mA_here, mB_here, t) / sc;
+        v.z = max(rzA(rA_here), rzB(r));
+        hole = false;
     }
     const float2 m = v.xy * sc;
     const float2 c = float2(p) + 0.5;
