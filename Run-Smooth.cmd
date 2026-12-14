@@ -1,7 +1,7 @@
 @echo off
 setlocal
-rem GTX 1080 Ti / Ryzen 5 5600 stability-first profile.
-rem Stability-first target: 30 real frames/s, MVFG 2x.
+rem GTX 1080 Ti / Ryzen 5 5600 performance-first profile.
+rem Performance-first target: 30 real frames/s, MVFG 2x; prioritize stable pacing over sharpness.
 rem Keep the game folder remembered by game-path.txt, as Run-Pascal.cmd does.
 
 set "GAME=%~1"
@@ -33,14 +33,14 @@ if not exist "%GAME_EXE%" (
     exit /b 1
 )
 
-if "%LARP_RESOLUTION%"=="" set "LARP_RESOLUTION=1920x1080"
+if "%LARP_RESOLUTION%"=="" set "LARP_RESOLUTION=1600x900"
 
 if exist "%~dp0fsr\amd_fidelityfx_loader_dx12.dll" set "LARP_FSR_PATH=%~dp0fsr"
 
-rem --- stable image workload ---
+rem --- performance-first image workload: lower render resolution and softer output ---
 set "LARP_UPSCALER=fsr"
-set "LARP_UPSCALER_SCALE=0.9"
-set "LARP_SHARPENING=0.2"
+set "LARP_UPSCALER_SCALE=0.7"
+set "LARP_SHARPENING=0.0"
 set "LARP_TEXTURE_DETAIL=0"
 
 rem 30 real fps + 2x MVFG = up to 60 presented frames/s.
