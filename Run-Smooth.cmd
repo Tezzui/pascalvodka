@@ -1,7 +1,7 @@
 @echo off
 setlocal
 rem GTX 1080 Ti / Ryzen 5 5600 stability-first profile.
-rem Uses the measured PascalVODKA 1080 Ti target: 30 real frames/s, MVFG 3x.
+rem Stability-first target: 30 real frames/s, MVFG 2x.
 rem Keep the game folder remembered by game-path.txt, as Run-Pascal.cmd does.
 
 set "GAME=%~1"
@@ -43,11 +43,11 @@ set "LARP_UPSCALER_SCALE=0.9"
 set "LARP_SHARPENING=0.2"
 set "LARP_TEXTURE_DETAIL=0"
 
-rem 30 real fps + 3x MVFG = up to 90 presented frames/s.
-rem This is the documented GTX 1080 Ti test point, not an arbitrary cap.
+rem 30 real fps + 2x MVFG = up to 60 presented frames/s.
+rem Prefer the lower generation ratio for steadier motion and fewer artifacts.
 set "LARP_FRAME_RATE=30"
 set "LARP_FRAME_GENERATOR=mvfg"
-set "LARP_FRAME_GENERATION=3x"
+set "LARP_FRAME_GENERATION=2x"
 set "LARP_FG_HUDLESS=1"
 rem Keep camera-turn reset off: it was visually worse in this setup.
 rem set "LARP_FG_TURN_RESET=8"
